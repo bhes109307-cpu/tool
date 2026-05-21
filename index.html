@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>機器人觀念大挑戰</title>
+    <style>
+        /* --- 賽博朋克風格主題配色與變數 --- */
+        :root {
+            --bg-dark: #0a0c14;
+            --card-bg: #131722;
+            --neon-blue: #00f0ff;
+            --neon-pink: #ff0055;
+            --cyber-yellow: #fdee30;
+            --text-light: #e0e6ed;
+            --text-muted: #78839c;
+            --correct-green: #39ff14;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* --- 網頁外殼容器 --- */
+        .container {
+            width: 100%;
+            max-width: 750px;
+            background-color: var(--card-bg);
+            border: 2px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
+            border-radius: 12px;
+            padding: 30px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* --- 標頭與主題標籤 --- */
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px dashed rgba(0, 240, 255, 0.2);
+            padding-bottom: 15px;
+        }
+
+        .tag {
+            display: inline-block;
+            background-color: var(--neon-pink);
+            color: #fff;
+            padding: 4px 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            clip-path: polygon(0% 0%, 95% 0%, 100% 50%, 95% 100%, 0% 100%);
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-blue);
+            letter-spacing: 1.5px;
+        }
+
+        /* --- 進度條與狀態面板 --- */
+        .status-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            color: var(--cyber-yellow);
+            text-shadow: 0 0 5px rgba(253, 238, 48, 0.5);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background-color: #1a1f31;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+            box-shadow: 0 0 10px var(--neon-blue);
+            transition: width 0.4s ease;
+        }
+
+        /* --- 題目卡片區域 --- */
+        .quiz-card {
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: bold;
+            word-wrap: break-word;
+        }
+
+        .question-level {
+            display: inline-block;
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .lvl-easy { background-color: rgba(0, 240, 255, 0.2); color: var(--neon-blue); border: 1px solid var(--neon-blue); }
+        .lvl-hard { background-color: rgba(255, 0, 85, 0.2); color: var(--neon-pink); border: 1px solid var(--neon-pink); }
+
+        /* --- 選項按鈕樣式 --- */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background-color: #1a1f31;
+            border: 1px solid rgba(224, 230, 237, 0.2);
+            color: var(--text-light);
+            padding: 18px 25px;
+            font-size: 1.2rem;
+            text-align: left;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            font-weight: 500;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--neon-blue);
+            background-color: rgba(0, 240, 255, 0.05);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+            transform: translateX(5px);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        /* --- 答題張力回饋特效 --- */
+        .option-btn.correct {
+            background-color: rgba(57, 255, 20, 0.15) !important;
+            border-color: var(--correct-green) !important;
+            color: var(--correct-green) !important;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.4);
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: rgba(255, 0, 85, 0.15) !important;
+            border-color: var(--neon-pink) !important;
+            color: var(--neon-pink) !important;
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.4);
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        /* --- 解答與線索面板 --- */
+        .explanation-panel {
+            background-color: #1a1e2e;
+            border-left: 4px solid var(--cyber-yellow);
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 25px;
+            display: none;
+            box-shadow: 0 0 10px rgba(253, 238, 48, 0.1);
+        }
+
+        .explanation-title {
+            color: var(--cyber-yellow);
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .explanation-text {
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+
+        /* --- 控制按鈕（下一題、重新挑戰） --- */
+        .action-btn {
+            display: none;
+            width: 100%;
+            background: linear-gradient(135deg, var(--neon-blue), #0077ff);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            filter: brightness(1.2);
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.6);
+        }
+
+        /* --- 結算畫面樣式 --- */
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .final-score {
+            font-size: 4rem;
+            color: var(--cyber-yellow);
+            text-shadow: 0 0 20px rgba(253, 238, 48, 0.6);
+            margin: 20px 0;
+            font-weight: 800;
+        }
+
+        .result-comment {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 35px;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px dashed rgba(0, 240, 255, 0.3);
+        }
+
+        /* --- RWD 響應式優化修正 --- */
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .container { padding: 20px 15px; }
+            h1 { font-size: 1.6rem; }
+            .question-text { font-size: 1.2rem; }
+            .option-btn { font-size: 1.05rem; padding: 14px 18px; }
+            .final-score { font-size: 3rem; }
+            .result-comment { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="tag">STEAM與程式設計</div>
+            <h1>機器人觀念大挑戰</h1>
+        </header>
+
+        <div id="quiz-wrapper">
+            <div class="status-panel">
+                <div>進度: <span id="current-idx-text" class="status-badge">1</span> / 15</div>
+                <div>目前得分: <span id="current-score-text" class="status-badge">0</span></div>
+            </div>
+
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+
+            <div class="quiz-card">
+                <div id="question-level" class="question-level">基礎階段</div>
+                <div id="question-text" class="question-text">載入中...</div>
+                
+                <div class="options-list">
+                    <button class="option-btn" data-idx="0" onclick="submitAnswer(0)">A. </button>
+                    <button class="option-btn" data-idx="1" onclick="submitAnswer(1)">B. </button>
+                    <button class="option-btn" data-idx="2" onclick="submitAnswer(2)">C. </button>
+                </div>
+            </div>
+
+            <div id="explanation-panel" class="explanation-panel">
+                <div id="explanation-title" class="explanation-title">⚙️ 系統解析提示</div>
+                <div id="explanation-text" class="explanation-text">解析載入中...</div>
+            </div>
+
+            <button id="next-btn" class="action-btn" onclick="nextQuestion()">下一個挑戰 ➔</button>
+        </div>
+
+        <div id="result-screen" class="result-screen">
+            <h2>挑戰結束！資料同步完成</h2>
+            <div class="final-score"><span id="total-score">0</span> / 150</div>
+            <div id="result-comment" class="result-comment">評語計算中...</div>
+            <button class="action-btn" style="display:block;" onclick="restartChallenge()">重新挑戰 ↻</button>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+         * 【題庫資料庫】若要更換或增減題目，只需修改下方 easyQuestions 與 hardQuestions 陣列
+         * 出題規則：o 陣列中第 0 個位置固定放標準答案，a 固定為 0。系統會自動進行隨機洗牌。
+         * ========================================================================= */
+
+        // 基礎題庫：共 35 題
+        const easyQuestions = [
+            { q: "機器人的「大腦」通常是指哪一個硬體部件？", o: ["微控制器 / 中央處理器", "伺服馬達", "履帶與輪子"], a: 0, e: "微控制器（如 Arduino、晶片）或中央處理器負責處理外部感測器訊號並下達指令，就像是機器人的大腦！" },
+            { q: "哪一種感測器最適合用來讓機器人自動測量與前方障礙物之間的距離？", o: ["超音波感測器", "光敏電阻感測器", "觸碰開關"], a: 0, e: "超音波感測器透過發射超音波並計算反射時間來得知距離，常用於避障機器人。" },
+            { q: "在程式設計中，「迴圈」（Loop）的主要核心功能是什麼？", o: ["重複執行某段程式碼", "只執行一次程式碼就結束", "專門用來儲存文字資料"], a: 0, e: "迴圈是用來讓指定的程式碼區塊重複執行，能大幅簡化繁瑣的重複工作。" },
+            { q: "想要讓輪式機器人在地上沿著黑色軌跡線移動，通常需要使用什麼感測器？", o: ["循線感測器 / 紅外線感測器", "聲音感測器", "溫度感測器"], a: 0, e: "紅外線循線感測器利用黑白兩色對紅外線反射率不同的原理，來辨識地上的軌道。" },
+            { q: "在圖形化程式語言（如 Scratch）中，用來控制「如果...就...」的積木屬於哪一種類型？", o: ["條件判斷 / 控制積木", "運算積木", "動作動作積木"], a: 0, e: "「如果...就...」是用於設定條件，滿足特定條件才執行特定動作，屬於控制或條件判斷。" },
+            { q: "下列哪一個硬體裝置，屬於機器人的「輸出設備」（執行機構）？", o: ["伺服馬達", "按鈕開關", "三軸陀螺儀"], a: 0, e: "馬達、蜂鳴器、LED燈能產生動能、聲音或光線，屬於輸出設備；按鈕與陀螺儀則是輸入感測器。" },
+            { q: "程式碼中如果出現了錯誤、漏洞或異常狀況，在資訊工程中通常稱之為什麼？", o: ["Bug（臭蟲）", "Feature（功能）", "Patch（補丁）"], a: 0, e: "程式中的錯誤被稱為 Bug，而排除這些錯誤的過程就叫 Debug（除錯）。" },
+            { q: "找出並修正程式中錯誤與邏輯漏洞的完整過程，稱之為什麼？", o: ["除錯（Debug）", "編譯（Compile）", "執行（Run）"], a: 0, e: "除錯（Debug）是指追蹤程式錯誤來源並將之修正的關鍵工程步驟。" },
+            { q: "機器人的哪一個硬體部件負責提供核心動能，讓機器人的關節或輪子能夠移動？", o: ["馬達", "蜂鳴器", "記憶卡"], a: 0, e: "馬達（電動機）將電能轉換為動能，是機器人產生肢體移動的主要來源。" },
+            { q: "在寫程式時，如果想要儲存一個在遊戲或測驗中會不斷改變的數字（例如分數），應該建立什麼？", o: ["變數", "常數", "註解"], a: 0, e: "「變數」就像一個標籤盒子，裡面裝的資料隨時可以被讀取、修改與覆寫。" },
+            { q: "哪種感測器最適合用來讓機器人偵測環境環境的亮暗變化，好讓它在天黑時自動開燈？", o: ["光敏電阻感測器", "溫溼度感測器", "超音波感測器"], a: 0, e: "光敏電阻的阻值會隨著接收到的光線強弱而改變，常用來偵測周遭光線亮度。" },
+            { q: "在繪製程式設計的「流程圖」時，通常會使用什麼形狀來表示「條件判斷」？", o: ["菱形", "矩形", "圓形"], a: 0, e: "在標準流程圖中，菱形代表判斷框（如是或否），矩形代表執行步驟，圓形/橢圓則代表開始與結束。" },
+            { q: "所謂的「STEAM」創新教育理念中，英文字母「E」代表的是哪一個領域？", o: ["工程（Engineering）", "能源（Energy）", "環境（Environment）"], a: 0, e: "STEAM 代表 Science(科學)、Technology(科技)、Engineering(工程)、Art(藝術) 與 Math(數學)。" },
+            { q: "機器人接收外部環境環境資訊（如聲音、光線、距離）的物理部件，統稱為什麼？", o: ["感測器（Input）", "執行器（Output）", "機構結構件"], a: 0, e: "感測器負責採集環境訊號並傳入微控制器，屬於機器人的輸入（Input）系統。" },
+            { q: "如果想讓機械手臂轉動到「剛剛好 90 度」的精確位置，最適合選用哪一種馬達？", o: ["伺服馬達 / 步進馬達", "普通直流直流馬達", "強力減速馬達"], a: 0, e: "伺服馬達與步進馬達具有位置控制能力，可以指定旋轉到精確的角度。" },
+            { q: "程式中的「if - else」（如果...否則...）結構，最主要的核心用途是什麼？", o: ["根據不同的條件選擇執行不同的程式路徑", "強迫程式無限重複執行", "宣告一個不會變動的常數值"], a: 0, e: "if-else 屬於分支結構，用來決定當條件成立時做A事，條件不成立時做B事。" },
+            { q: "當機器人意外碰撞到前方牆壁時要能立刻停下，最適合在前方安裝哪種觸動感測器？", o: ["觸碰開關 / 微動開關", "紅外線測距計", "顏色感測器"], a: 0, e: "觸碰開關是透過物理接觸、擠壓來觸發訊號，非常適合用作防撞防護開關。" },
+            { q: "在標準程式流程圖中，通常用什麼圖形來代表程式的「開始」或「結束」？", o: ["圓角矩形 / 橢圓形", "正方形", "三角形"], a: 0, e: "標準流程圖中，端點框（開始與結束）通常使用圓角矩形或橢圓形來標示。" },
+            { q: "網頁程式開發中，基礎的「HTML」技術主要負責網頁的什麼部分？", o: ["網頁的網頁骨架結構與內容文字", "網頁的酷炫動畫與背景顏色樣式", "網頁的後台資料庫運作邏輯"], a: 0, e: "HTML 是超文字標記語言，用來定義網頁的文本結構與元素內容，外觀則由 CSS 控制。" },
+            { q: "下列哪一項「不是」在撰寫程式碼時加上「註解」（Comment）的真正目的？", o: ["讓電腦提升執行程式的速度", "幫助未來的自己或其他開發者理解程式碼", "暫時讓某段程式碼失效不執行"], a: 0, e: "註解是給人類開發者看的，電腦在編譯執行時會直接跳過註解，因此完全不會提升執行速度。" },
+            { q: "在計算機底層的「二進位制」系統中，只會使用哪兩個數字來排列組合表示所有資料？", o: ["0 和 1", "1 和 2", "0 到 9"], a: 0, e: "二進位制只有 0 與 1 兩種狀態，對應電子電路中的低電位與高電位（關與開）。" },
+            { q: "機器人如果想要發出特定音頻的警告嗶嗶聲，最常使用哪一種電子元件？", o: ["蜂鳴器", "LED發光二極體", "麥克風"], a: 0, e: "蜂鳴器是一種一體化結構的電子訊響器，提供電壓就能發出特定頻率的聲音。" },
+            { q: "如果想要在程式中讓某個動作精確重複執行 5 次，我們最通常會使用什麼類型的迴圈？", o: ["計數迴圈（如 For 迴圈）", "無限迴圈（Forever）", "條件迴圈（While 迴圈）"], a: 0, e: "當明確知道重複次數時，使用 For 迴圈（計數迴圈）是最直觀且方便的選擇。" },
+            { q: "當編譯器或解釋器完全看不懂你所寫的程式碼結構（例如少打括號或拼錯單字）時，會跳出什麼錯誤？", o: ["語法錯誤（Syntax Error）", "邏輯錯誤（Logical Error）", "執行期錯誤（Runtime Error）"], a: 0, e: "違反了該程式語言的結構與文法規則時，就會引發語法錯誤（Syntax Error）。" },
+            { q: "在齒輪傳動機構中，若一個大齒輪去帶動另一個小齒輪，小齒輪的轉速會如何變化？", o: ["轉速變快", "轉速變慢", "轉速完全不變"], a: 0, e: "大齒輪帶小齒輪屬於加速機構，小齒輪轉速會變快，但輸出的力量（扭矩）會變小。" },
+            { q: "以下哪一項是我們日常生活中最常見的「自動化控制」（機器人技術雏形）應用？", o: ["商場自動感應門", "普通靠背木椅子", "傳統手動雨傘"], a: 0, e: "自動感應門具備感測器（偵測人體）、控制器與馬達（開門），是典型自動化控制。" },
+            { q: "在程式中先設定變數 `x = 5`，下一行執行 `x = x + 1`，此段程式執行完後 `x` 的值是多少？", o: ["6", "5", "1"], a: 0, e: "程式中的 `=` 是指「賦值（將右邊的結果塞入左邊）」，5 + 1 算完是 6，再塞回給 x。" },
+            { q: "機器人的物理架構中，用來架設、固定馬達與電路板的骨架支架，一般稱之為什麼？", o: ["機構 / 結構件", "核心感測器", "核心中央處理器"], a: 0, e: "結構件（例如車底盤、金屬支架）構成了機器人的物理身體，用以支撐所有核心組件。" },
+            { q: "哪種感測器最適合用來測量機器人本身的傾斜角度，或者用來做雙足機器人的平衡控制？", o: ["陀螺儀 / 加速度計", "氣壓計", "紫外線感測器"], a: 0, e: "陀螺儀與加速度計可以感測物體的角速度與重力加速度，用來計算物體當前的空間姿態與傾角。" },
+            { q: "在邏輯運算中，如果「條件A」結果為真（True）且「條件B」結果也為真，「A 並且 B」（AND）的最後結果為何？", o: ["真（True）", "偽（False）", "無法進行判斷"], a: 0, e: "對於 AND 運算，只有當所有條件同時為真時，最後的邏輯結果才會是真。" },
+            { q: "如果想要細微調整機器人頭上 LED 燈光的明暗亮度，通常會使用微控制器的哪種數位技術？", o: ["PWM（脈衝寬度調變）", "簡單的開關切換控制", "串列通訊技術"], a: 0, e: "PWM 技術藉由快速切換開與關的時間比例，來模擬出不同的模擬電壓值，從而調整亮度或馬達速度。" },
+            { q: "電腦程式碼最終必須轉換成什麼，計算機中央處理器（CPU）硬體才能真正看懂並直接執行？", o: ["機器碼（機器指令 / 二進位）", "英文高階單字", "彩色流程圖形"], a: 0, e: "高階語言必須經過編譯或編譯轉換成由 0 與 1 組成的機器碼，CPU 才能處理。" },
+            { q: "下列哪一個我們常聽到的網路技術專門術語，「不屬於」常見的程式語言？", o: ["HTML（它是標記語言）", "Python", "JavaScript"], a: 0, e: "Python 與 JavaScript 是程式語言。而 HTML 是標記語言，用來排版網頁內容，不具備傳統程式邏輯能力。" },
+            { q: "在多齒輪傳動組中，如果希望輸入軸與輸出軸的旋轉方向「完全相同」，中間需要加入幾個惰輪？", o: ["奇數個（例如 1 個）", "偶數個（例如 2 個）", "不需要加入任何惰輪"], a: 0, e: "兩個齒輪相咬合方向相反，中間加 1 個惰輪（奇數）能讓輸出軸與輸入軸回復成相同旋轉方向。" },
+            { q: "在寫程式時，如果一個迴圈的結束離開條件設定錯誤、導致永遠無法達成，會發生什麼事？", o: ["陷入無窮迴圈導致程式卡死", "程式會自動聰明地跳過該迴圈", "電腦硬體會立刻偵測並自動關機"], a: 0, e: "條件永遠成立會導致程式不斷在迴圈內打轉，稱為無窮迴圈（Infinite Loop），常導致網頁或軟體當掉。" }
+        ];
+
+        // 進階題庫：共 15 題
+        const hardQuestions = [
+            { q: "在自動控制與高精度機器人路徑追蹤中，常見的 PID 控制器中的「P」代表什麼意思？", o: ["比例（Proportional）", "積分（Integral）", "微分（Derivative）"], a: 0, e: "PID 分別由 Proportional(比例)、Integral(積分)、Derivative(微分)組成，P 項輸出與當前誤差成正比。" },
+            { q: "當機器人在室內沒有 GPS 且缺乏外部定位感測器時，單靠馬達編碼器來計算推估移動距離與當前位置，這種定位法稱為什麼？", o: ["航位推算（Dead Reckoning）", "三角定位法", "衛星主動定位"], a: 0, e: "航位推算是利用已知起點、移動速度與方向去累加估計當前坐標，缺點是誤差會隨時間無限累積。" },
+            { q: "在硬體工程中，微控制器（MCU）與微處理器（MPU，如電腦CPU）最核心的主要區別是什麼？", o: ["MCU 內部整合了快閃記憶體與周邊介面；MPU 通常需外接記憶體晶片", "MCU 的晶片運算速度遠遠比 MPU 還要快上數百倍", "MCU 體積非常龐大，通常只能用來執行完整的 Windows 作業系統"], a: 0, e: "微控制器(MCU)是單晶片微電腦，將CPU、RAM、ROM、I/O整合在一起；微處理器(MPU)則是一顆純粹的高效能運算核心。" },
+            { q: "若機器人晶片與感測器模組之間要透過 I2C 串列通訊協定交換資料，通常需要幾條核心訊號線（不含電源與接地線）？", o: ["2 條（SDA 與 SCL）", "4 條訊號線", "1 條單線傳輸"], a: 0, e: "I2C 協定只需要兩條線：SDA（串列資料線）與 SCL（串列時脈線），即可實現多設備通訊。" },
+            { q: "當需要機器人立刻停止當前運行的所有主程式，去處理極為緊急的防撞碰撞事件，最適合採用哪種程式核心機制？", o: ["中斷機制（Interrupt）", "輪詢機制（Polling）", "遞迴機制（Recursion）"], a: 0, e: "中斷（Interrupt）允許硬體在特定事件發生時，暫停 CPU 當前工作，立刻跳去執行中斷服務程式，處理完再回來。" },
+            { q: "在機器人動態平衡控制中，PID 控制器中的「D」（微分）項主要發揮什麼樣的關鍵作用？", o: ["預測誤差變化趨勢，發揮阻尼效果以減少系統震盪與過衝", "徹底消除系統殘留的靜態誤差與累積誤差", "大幅提升系統最初始的反應速度"], a: 0, e: "微分項 D 根據誤差的變化率進行修正，具有預測未來趨勢的能力，能有效抑制系統過衝、減少劇烈震盪。" },
+            { q: "為了防止馬達在高負載轉動時產生的強烈電磁干擾與突波回傳到微控制器，電路設計中常用什麼元件來做訊號的物理隔離？", o: ["光耦合器（Optocoupler）", "功率電晶體", "高精密電阻器"], a: 0, e: "光耦合器利用「光」來傳輸電訊號，輸入端與輸出端在電氣上是完全隔離的，能完美阻絕高壓干擾。" },
+            { q: "在馬達輸入總功率不變的前提下，透過減速齒輪箱降低馬達轉速，輸出的扭矩（Torque，即力量）會如何變化？", o: ["扭矩會隨之按比例大幅增加", "扭矩會隨之按比例大幅減少", "扭矩依然保持不變"], a: 0, e: "根據功率公式，功率不變時轉速與扭矩成反比。減速箱降低了速度，卻能換來更大的輸出扭矩（力量）。" },
+            { q: "在高精度的工業級機械手臂中，常用來精確回傳、監控馬達當前旋轉角度與圈數的感測元件是什麼？", o: ["編碼器（Encoder）", "極限微動開關", "霍爾電流感測器"], a: 0, e: "馬達編碼器可以計算馬達旋轉時產生的脈衝數，藉此換算出精確的旋轉角度、位置與轉速。" },
+            { q: "若智慧機器人要透過 A* 演算法在未知地圖中尋找一條最短路徑，該演算法在評估節點時結合了哪兩種核心資訊？", o: ["起點到當前節點的實際代價 + 當前到終點的啟發式估算代價", "機器人當前的即時速度 + 馬達的當前加速度", "超音波感測器數值 + 陀螺儀角度空間變化"], a: 0, e: "A* 演算法核心公式為 $f(n) = g(n) + h(n)$，結合了實際代價 $g(n)$ 與估算導向終點的啟發式代價 $h(n)$。" },
+            { q: "當移動機器人同時裝有 IMU 陀螺儀、輪式編碼器與光達時，常用來融合這些同步數據以獲得高精度姿態估計的演算法是什麼？", o: ["卡爾曼濾波（Kalman Filter）", "快速傅立葉轉換（FFT）", "隨機森林分類器"], a: 0, e: "卡爾曼濾波（包含擴展卡爾曼 EKF）是經典的感測器數據融合演算法，能結合多個感測器資訊排除噪聲，估計出最接近真實的狀態。" },
+            { q: "在微控制器偵測按鍵時，為了解決機械按鍵按下瞬間產生的「彈跳（Bounce）」金屬雜訊，通常會採取什麼措施？", o: ["程式碼中加入微小延時（軟體去彈跳）或並聯電容（硬體濾波）", "大幅提高微處理器的時脈頻率", "將電源更換為更高電壓的工業級電源"], a: 0, e: "機械開關按下時會產生幾毫秒的密集抖動雜訊。通常用軟體 Delay 避開抖動期，或用電容充放電原理來去彈跳。" },
+            { q: "在有限狀態機（FSM）的程式架構中，決定機器人從「巡邏狀態」切換、跳躍到「追擊狀態」的核心要素是什麼？", o: ["狀態轉移條件（Transition）", "系統初始狀態設定", "全域變數的宣告"], a: 0, e: "有限狀態機由狀態、事件與轉移條件組成。當滿足特定的「狀態轉移條件」（如發現敵人）時，狀態才會發生切換。" },
+            { q: "使用麥克納姆輪（Mecanum Wheels，全向輪）的四輪驅動底盤，其最核心、獨特的移動優勢是什麼？", o: ["可以實現零迴轉半徑的全向平移（前後左右橫移與原地自轉）", "車輪垂直爬坡能力極強，能克服極高階梯", "車輪胎與地面的總摩擦力比普通橡膠輪胎大上數倍"], a: 0, e: "麥克納姆輪表面帶有 45 度傾斜的小滾子，藉由四個輪子不同方向與速度的組合轉動，可不改變車頭方向直接全方位橫移。" },
+            { q: "為什麼在 PID 控制器中加入「I」（積分）項，可以有效用來消除系統的「靜態誤差」（Steady-state Error）？", o: ["因為它會隨時間不斷累積殘留誤差，進而加大控制輸出直到誤差歸零", "因為它可以精準預測誤差未來的變化斜率", "因為它能提供一個與當前瞬間誤差成正比的即時微幅修正"], a: 0, e: "當系統有微小殘留誤差時，P項可能無法驅動馬達。此時 I 項會隨時間不斷把微小誤差「積分累加」，使輸出越來越大，直到徹底消除靜態誤差。" }
+        ];
+
+        /* =========================================================================
+         * 【核心 JavaScript 邏輯引擎】
+         * ========================================================================= */
+        let activeQuestions = []; // 當次測驗的15題抽題池
+        let currentQuestionIndex = 0; // 當前進行到第幾題
+        let score = 0; // 目前總得分
+        let currentOptionsMap = []; // 用於記錄當前題目洗牌後的原本索引對應
+
+        // 隨機抽樣函式：從陣列中抽取指定個數的隨機元素
+        function getRandomSubset(arr, n) {
+            let shuffled = [...arr].sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, n);
+        }
+
+        // 洗牌演算法（Fisher-Yates）
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // 初始化/啟動全新測驗
+        function initQuiz() {
+            // 1. 隨機從基礎題抽 10 題
+            const easySelected = getRandomSubset(easyQuestions, 10);
+            // 2. 隨機從進階題抽 5 題
+            const hardSelected = getRandomSubset(hardQuestions, 5);
+            
+            // 3. 組合成 15 題正式題庫（前10基礎，後5進階）
+            activeQuestions = [...easySelected, ...hardSelected];
+            
+            currentQuestionIndex = 0;
+            score = 0;
+
+            // 介面切換重置
+            document.getElementById('quiz-wrapper').style.display = 'block';
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById('current-score-text').innerText = score;
+
+            loadQuestion();
+        }
+
+        // 載入當前索引的題目
+        function loadQuestion() {
+            // 隱藏解答區與下一題按鈕
+            document.getElementById('explanation-panel').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+
+            const qData = activeQuestions[currentQuestionIndex];
+            
+            // 更新進度文字與進度條
+            document.getElementById('current-idx-text').innerText = currentQuestionIndex + 1;
+            const progressPercent = ((currentQuestionIndex) / 15) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // 區分難易度標籤樣式
+            const lvlTag = document.getElementById('question-level');
+            if (currentQuestionIndex < 10) {
+                lvlTag.innerText = "基礎階段 (10分)";
+                lvlTag.className = "question-level lvl-easy";
+            } else {
+                lvlTag.innerText = "進階挑戰 (10分)";
+                lvlTag.className = "question-level lvl-hard";
+            }
+
+            // 渲染題目文字
+            document.getElementById('question-text').innerText = `Q${currentQuestionIndex + 1}. ${qData.q}`;
+
+            // 建立選項洗牌機制（將 0, 1, 2 打亂）
+            currentOptionsMap = [0, 1, 2];
+            shuffleArray(currentOptionsMap);
+
+            // 渲染三個洗牌後的選項
+            const optionButtons = document.querySelectorAll('.option-btn');
+            const labels = ['A', 'B', 'C'];
+            
+            optionButtons.forEach((btn, index) => {
+                const originalIndex = currentOptionsMap[index]; // 映射出此按鈕對應原陣列的哪一項
+                btn.innerText = `${labels[index]}. ${qData.o[originalIndex]}`;
+                
+                // 完全還原並啟用按鈕狀態
+                btn.disabled = false;
+                btn.className = "option-btn"; 
+            });
+        }
+
+        // 玩家點擊選項提交答案
+        function submitAnswer(selectedIndex) {
+            const qData = activeQuestions[currentQuestionIndex];
+            const optionButtons = document.querySelectorAll('.option-btn');
+            const labels = ['A', 'B', 'C'];
+
+            // 凍結所有選項，防止二次點擊
+            optionButtons.forEach(btn => btn.disabled = true);
+
+            // 找出正確答案在當下洗牌後的實際按鈕 index（原索引為 0 的按鈕）
+            const correctShuffledIndex = currentOptionsMap.indexOf(0);
+            
+            // 判斷原索引是否為題目設定的正確答案（qData.a，此處固定為0）
+            const isCorrect = (currentOptionsMap[selectedIndex] === qData.a);
+
+            if (isCorrect) {
+                // 答對加10分
+                score += 10;
+                document.getElementById('current-score-text').innerText = score;
+                optionButtons[selectedIndex].classList.add('correct');
+            } else {
+                // 答錯：玩家選的那一項變紅，正確答案那一項變綠
+                optionButtons[selectedIndex].classList.add('wrong');
+                optionButtons[correctShuffledIndex].classList.add('correct');
+            }
+
+            // 顯示解答說明面板，並根據洗牌後的 A/B/C 位置動態提示正確代號
+            document.getElementById('explanation-text').innerHTML = `<strong>正確答案為：${labels[correctShuffledIndex]}</strong><br><br>${qData.e}`;
+            document.getElementById('explanation-panel').style.display = 'block';
+
+            // 顯示前進按鈕
+            const nextBtn = document.getElementById('next-btn');
+            if (currentQuestionIndex === 14) {
+                nextBtn.innerText = "查看挑戰結算 ➔";
+            } else {
+                nextBtn.innerText = "下一個挑戰 ➔";
+            }
+            nextBtn.style.display = 'block';
+        }
+
+        // 前進到下一題或進入結算
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < 15) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // 顯示最後結算畫面與客製化評語
+        function showResults() {
+            // 同步最後進度條到100%
+            document.getElementById('progress-bar').style.width = '100%';
+            
+            document.getElementById('quiz-wrapper').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            document.getElementById('total-score').innerText = score;
+
+            const commentDiv = document.getElementById('result-comment');
+            
+            // 評語級距判斷邏輯
+            if (score >= 130) {
+                commentDiv.innerHTML = `🏆 <strong>完美破案！</strong><br>你已經掌握大部分機器人硬體與程式的核心觀念，具備極佳的邏輯思維與工程潛力！`;
+            } else if (score >= 90) {
+                commentDiv.innerHTML = `👍 <strong>表現不錯！</strong><br>你對自動化科技已經有不錯的基礎概念。再花點時間複習錯題中的幾個核心知識，概念就能變得更穩固！`;
+            } else {
+                commentDiv.innerHTML = `🔍 <strong>線索還有點混亂...</strong><br>別灰心！這是一場高強度的賽博挑戰。重新挑戰一次，下一輪你一定就能抓到關鍵重點與程式密碼！`;
+            }
+        }
+
+        // 重新挑戰功能
+        function restartChallenge() {
+            initQuiz();
+        }
+
+        // 網頁載入時自動初始化測驗
+        window.onload = function() {
+            initQuiz();
+        };
+    </script>
+</body>
+</html>
